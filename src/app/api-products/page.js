@@ -72,9 +72,7 @@ export default function ApiProductsPage() {
     };
   }, []);
 
-  const defaultTab = categoryNames.includes('Mobile Verification')
-    ? 'Mobile Verification'
-    : categoryNames[0] || '';
+  const defaultTab = categoryNames[0] || '';
 
   const [activeTab, setActiveTab] = useState(defaultTab);
 
