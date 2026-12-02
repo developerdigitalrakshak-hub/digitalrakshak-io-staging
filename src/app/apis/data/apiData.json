@@ -134,6 +134,7 @@
     },
     "mobile-silent": {
       "id": "mobile-silent",
+      "navigateUrl": "mobile-silent-verification-api",
       "meta": {
         "title": "2. Mobile Silent Verification",
         "category": "Mobile Verification",
@@ -306,6 +307,7 @@
     },
     "mobile-otp": {
       "id": "mobile-otp",
+      "navigateUrl": "mobile-verification-with-otp-api",
       "meta": {
         "title": "3. Mobile Verification with OTP — Generate OTP",
         "category": "Mobile Verification",
@@ -709,6 +711,7 @@
     },
     "reverse-geocode": {
       "id": "reverse-geocode",
+      "navigateUrl": "reverse-geocode-api",
       "meta": {
         "title": "5. Reverse Geocode",
         "category": "Area Tracking",
@@ -885,6 +888,7 @@
     },
     "kyc-ocr": {
       "id": "kyc-ocr",
+      "navigateUrl": "kyc-ocr-plus-api",
       "meta": {
         "title": "6. KYC OCR Plus",
         "category": "KYC Verification",
@@ -4113,6 +4117,7 @@
     },
     "mnrl-check": {
       "id": "mnrl-check",
+      "navigateUrl": "mnrl-check-api",
       "meta": {
         "title": "20. MNRL Check",
         "category": "Mobile Verification",
@@ -4694,6 +4699,7 @@
     },
     "passport-verification": {
       "id": "passport-verification",
+      "navigateUrl": "passport-verification-api",
       "meta": {
         "title": "23. Passport Verification",
         "category": "KYC Verification",

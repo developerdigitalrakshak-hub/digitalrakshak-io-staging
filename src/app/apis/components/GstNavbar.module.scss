@@ -271,6 +271,12 @@
     color: #ffffff;
     background-color: rgba(255, 255, 255, 0.08);
   }
+
+  &.activeNavLink {
+    color: #ffffff;
+    font-weight: 600;
+    background-color: rgba(56, 189, 248, 0.12);
+  }
 }
 
 .navUnderline {
@@ -285,7 +291,8 @@
   transform-origin: center;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
-  .navLinkButton:hover & {
+  .navLinkButton:hover &,
+  .navLinkButton.activeNavLink & {
     transform: scaleX(1);
   }
 }
@@ -422,6 +429,17 @@
   &:hover {
     color: #ffffff;
     background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  &.activeMobileLink {
+    color: #38bdf8;
+    font-weight: 600;
+    background-color: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+
+    .mobileLinkArrow {
+      color: #38bdf8;
+    }
   }
 }
 

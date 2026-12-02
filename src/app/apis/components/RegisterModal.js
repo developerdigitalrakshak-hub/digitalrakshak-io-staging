@@ -31,6 +31,7 @@ import {
   fetchInquiryOptionsRequest,
   submitInquirySuccess,
   submitInquiryFailure,
+  resetInquiryState,
 } from '@/redux/modules/auth/submodules/inquiry/actions/inquiryActions';
 import styles from './RegisterModal.module.scss';
 
@@ -144,6 +145,13 @@ const professionalSchema = z.object({
 function BusinessEntityForm({ countries, inquiryOptions, onSuccess, onToast }) {
   const dispatch = useDispatch();
   const [serverError, setServerError] = useState(null);
+  const errorBannerRef = useRef(null);
+
+  useEffect(() => {
+    if (serverError && errorBannerRef.current) {
+      errorBannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [serverError]);
 
   const defaultCountry =
     countries.find((c) => c.is_default === 1 || c.iso_code_2 === 'IN') || countries[0];
@@ -222,7 +230,7 @@ function BusinessEntityForm({ countries, inquiryOptions, onSuccess, onToast }) {
       console.warn('Inquiry submission API response:', err);
 
       // Handle HTTP 422 Validation Error per PDF specification
-      if (err.status === 422 && (err.errors || err.validationErrors)) {
+      if (err?.status === 422 && (err.errors || err.validationErrors)) {
         const errMap = err.errors || err.validationErrors;
 
         if (errMap.name?.[0]) setError('name', { type: 'server', message: errMap.name[0] });
@@ -238,7 +246,7 @@ function BusinessEntityForm({ countries, inquiryOptions, onSuccess, onToast }) {
           message: err.message || 'Validation error: Please correct the highlighted fields.',
           list: messages,
         });
-      } else if (err.status === 401) {
+      } else if (err?.status === 401) {
         // Handle HTTP 401 Unauthenticated per PDF specification
         setServerError({
           message: 'Authentication error (401): Missing or invalid X-API-TOKEN.',
@@ -246,7 +254,7 @@ function BusinessEntityForm({ countries, inquiryOptions, onSuccess, onToast }) {
         });
       } else {
         setServerError({
-          message: err.message || 'Unable to submit inquiry at this time. Please try again.',
+          message: err?.message || 'Unable to submit inquiry at this time. Please try again.',
           list: [],
         });
       }
@@ -257,7 +265,7 @@ function BusinessEntityForm({ countries, inquiryOptions, onSuccess, onToast }) {
     <form onSubmit={handleSubmit(onSubmit)} className={styles.formWrapper}>
       {/* Server Error Alert Banner */}
       {serverError && (
-        <div className={styles.serverErrorBanner}>
+        <div ref={errorBannerRef} role="alert" className={styles.serverErrorBanner}>
           <div className={styles.serverErrorHeader}>
             <AlertTriangle size={16} />
             <span>{serverError.message}</span>
@@ -558,6 +566,13 @@ function BusinessEntityForm({ countries, inquiryOptions, onSuccess, onToast }) {
 function ProfessionalForm({ countries, inquiryOptions, onSuccess, onToast }) {
   const dispatch = useDispatch();
   const [serverError, setServerError] = useState(null);
+  const errorBannerRef = useRef(null);
+
+  useEffect(() => {
+    if (serverError && errorBannerRef.current) {
+      errorBannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [serverError]);
 
   const defaultCountry =
     countries.find((c) => c.is_default === 1 || c.iso_code_2 === 'IN') || countries[0];
@@ -628,7 +643,7 @@ function ProfessionalForm({ countries, inquiryOptions, onSuccess, onToast }) {
       dispatch(submitInquiryFailure(err));
       console.warn('Professional inquiry submission API response:', err);
 
-      if (err.status === 422 && (err.errors || err.validationErrors)) {
+      if (err?.status === 422 && (err.errors || err.validationErrors)) {
         const errMap = err.errors || err.validationErrors;
 
         if (errMap.name?.[0]) setError('name', { type: 'server', message: errMap.name[0] });
@@ -642,14 +657,14 @@ function ProfessionalForm({ countries, inquiryOptions, onSuccess, onToast }) {
           message: err.message || 'Validation error: Please correct the highlighted fields.',
           list: messages,
         });
-      } else if (err.status === 401) {
+      } else if (err?.status === 401) {
         setServerError({
           message: 'Authentication error (401): Missing or invalid X-API-TOKEN.',
           list: ['Please verify that your active X-API-TOKEN is set in your environment configuration (.env.local).'],
         });
       } else {
         setServerError({
-          message: err.message || 'Unable to submit inquiry at this time. Please try again.',
+          message: err?.message || 'Unable to submit inquiry at this time. Please try again.',
           list: [],
         });
       }
@@ -660,7 +675,7 @@ function ProfessionalForm({ countries, inquiryOptions, onSuccess, onToast }) {
     <form onSubmit={handleSubmit(onSubmit)} className={styles.formWrapper}>
       {/* Server Error Alert Banner */}
       {serverError && (
-        <div className={styles.serverErrorBanner}>
+        <div ref={errorBannerRef} role="alert" className={styles.serverErrorBanner}>
           <div className={styles.serverErrorHeader}>
             <AlertTriangle size={16} />
             <span>{serverError.message}</span>
@@ -925,6 +940,7 @@ export default function RegisterModal({ isOpen, onClose }) {
   const [inquiryOptions, setInquiryOptions] = useState(DEFAULT_INQUIRY_OPTIONS);
 
   const hasFetchedRef = useRef(false);
+  const toastTimerRef = useRef(null);
 
   // Fetch Countries & Inquiry Options only ONCE via Redux Saga
   useEffect(() => {
@@ -968,22 +984,27 @@ export default function RegisterModal({ isOpen, onClose }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Lock body scroll when modal is open
+  // Lock body scroll when modal is open & reset full modal/Redux state on close
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
       setIsSubmittedSuccessfully(false);
       setRegisteredEmail('');
       setInquiryResult(null);
       setAccountType('business');
       setToastMessage(null);
+      dispatch(resetInquiryState());
     }
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [isOpen, dispatch]);
 
   const handleSuccess = (res) => {
     if (typeof res === 'string') {
@@ -997,9 +1018,13 @@ export default function RegisterModal({ isOpen, onClose }) {
   };
 
   const showToast = (message) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(message);
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
+      toastTimerRef.current = null;
     }, 4000);
   };
 

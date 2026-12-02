@@ -5,7 +5,15 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from '../styles/apiDocs.module.scss';
 
-export default function Sidebar({ data, activeEndpoint, onSelectEndpoint, isOpen, onClose }) {
+export default function Sidebar({
+  data,
+  activeEndpoint,
+  onSelectEndpoint,
+  isOpen,
+  onClose,
+  openInNewTab = false,
+  getEndpointHref,
+}) {
   const pathname = usePathname();
   const [searchTerm, setSearchTerm] = useState('');
   const [openCategories, setOpenCategories] = useState({});
@@ -144,20 +152,41 @@ export default function Sidebar({ data, activeEndpoint, onSelectEndpoint, isOpen
               {isCatOpen && (
                 <div className={styles.endpointList}>
                   {filteredEndpoints.map((ep) => {
-                    const href = `/apis/${ep.id}`;
-                    const isActive = pathname === href || activeEndpoint === ep.id;
-                    return (
-                      <Link
-                        key={ep.id}
-                        href={href}
-                        className={`${styles.endpointItem} ${isActive ? styles.activeEndpoint : ''
-                          }`}
-                        onClick={() => handleEndpointClick(ep.id)}
-                      >
+                    const href = getEndpointHref ? getEndpointHref(ep.id) : `/apis/${ep.id}`;
+                    const isActive = !openInNewTab && (pathname === href || activeEndpoint === ep.id);
+                    const itemClassName = `${styles.endpointItem} ${isActive ? styles.activeEndpoint : ''}`;
+                    const content = (
+                      <>
                         <span className={`${styles.methodBadge} ${styles[ep.method.toLowerCase()] || styles.post}`}>
                           {ep.method}
                         </span>
                         <span className={styles.epName}>{ep.name}</span>
+                      </>
+                    );
+
+                    if (openInNewTab) {
+                      return (
+                        <a
+                          key={ep.id}
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={itemClassName}
+                          onClick={() => handleEndpointClick(ep.id)}
+                        >
+                          {content}
+                        </a>
+                      );
+                    }
+
+                    return (
+                      <Link
+                        key={ep.id}
+                        href={href}
+                        className={itemClassName}
+                        onClick={() => handleEndpointClick(ep.id)}
+                      >
+                        {content}
                       </Link>
                     );
                   })}

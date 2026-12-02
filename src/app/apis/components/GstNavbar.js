@@ -2,10 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Home } from 'lucide-react';
 import { useRegisterModal } from '@/context/RegisterModalContext';
 import styles from './GstNavbar.module.scss';
 
 export default function GstNavbar({ onToggleApiSidebar }) {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { openRegisterModal } = useRegisterModal();
@@ -30,16 +33,18 @@ export default function GstNavbar({ onToggleApiSidebar }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Original menu items preserved exactly
+  // Menu items for both desktop and mobile navigation
   const navLinks = [
-    { name: 'Home', href: '/' },
-    { name: 'API Products', href: '/apis/oauth-token' },
+    { name: 'Home', href: '/', match: (p) => p === '/' || p === '/home' },
+    { name: 'API Products', href: '/api-products', match: (p) => p.startsWith('/api-products') },
+    { name: 'Resources', href: '/apis/oauth-token', match: (p) => p.startsWith('/apis') },
     // { name: 'BGV', href: '/bank-account-verification' },
     // { name: 'E-stamping', href: '/e-stamp-and-e-sign' },
     // { name: 'Pricing', href: '/pricing' },
-    // { name: 'Resources', href: '/resources' },
     { name: 'Contact us', href: '#contact' },
   ];
+
+  const isLinkActive = (item) => (item.match && pathname ? item.match(pathname) : false);
 
   return (
     <>
@@ -92,9 +97,18 @@ export default function GstNavbar({ onToggleApiSidebar }) {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`${styles.navLinkButton} ${isScrolled ? styles.scrolled : ''}`}
+                  aria-label={item.name === 'Home' ? 'Home' : undefined}
+                  title={item.name === 'Home' ? 'Home' : undefined}
+                  aria-current={isLinkActive(item) ? 'page' : undefined}
+                  className={`${styles.navLinkButton} ${isScrolled ? styles.scrolled : ''} ${
+                    isLinkActive(item) ? styles.activeNavLink : ''
+                  }`}
                 >
-                  <span>{item.name}</span>
+                  {item.name === 'Home' ? (
+                    <Home size={19} strokeWidth={2} aria-hidden="true" />
+                  ) : (
+                    <span>{item.name}</span>
+                  )}
                   <span className={styles.navUnderline} aria-hidden="true" />
                 </Link>
               )
@@ -174,8 +188,11 @@ export default function GstNavbar({ onToggleApiSidebar }) {
                   <Link
                     key={item.name}
                     href={item.href}
+                    aria-current={isLinkActive(item) ? 'page' : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={styles.mobileDrawerLink}
+                    className={`${styles.mobileDrawerLink} ${
+                      isLinkActive(item) ? styles.activeMobileLink : ''
+                    }`}
                   >
                     <span>{item.name}</span>
                     <span className={styles.mobileLinkArrow}>→</span>
